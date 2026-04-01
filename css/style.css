@@ -1,0 +1,383 @@
+/* CSS Variables cho Theme */
+:root {
+    /* Light Mode Variables - Xanh tím hồng pastel mịn màng */
+    --bg-grad-1: #e0f2fe; /* Xanh mây bồng */
+    --bg-grad-2: #fae8ff; /* Tím pastel */
+    --bg-grad-3: #fce7f3; /* Hồng pastel */
+    --bg-grad-4: #e0f2fe; /* Trùng với màu 1 để loop mượt mà */
+    
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    
+    /* Giao diện kính sáng mờ */
+    --card-bg: rgba(255, 255, 255, 0.45);
+    --card-border: rgba(255, 255, 255, 0.7);
+    --card-shadow: 0 8px 32px 0 rgba(100, 116, 139, 0.1);
+    
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.3);
+    --nav-bg: rgba(255, 255, 255, 0.3);
+    --icon-color: #334e68;
+    
+    /* Disabled / Future tool */
+    --card-disabled-bg: rgba(240, 244, 248, 0.3);
+    --card-disabled-border: rgba(255, 255, 255, 0.3);
+    --text-disabled: #94a3b8;
+}
+
+[data-theme="dark"] {
+    /* Dark Mode Variables - Cyberpunk / Tech sâu thẳm / Xanh Tím Hồng trầm */
+    --bg-grad-1: #090914; /* Đen vũ trụ */
+    --bg-grad-2: #140d26; /* Tím deep violet */
+    --bg-grad-3: #081b26; /* Xanh ngọc trầm */
+    --bg-grad-4: #1a0b17; /* Hồng trầm quyến rũ */
+    
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    
+    /* Giao diện kính tối bóng bẩy nhám nhẹ */
+    --card-bg: rgba(17, 25, 40, 0.45); 
+    --card-border: rgba(255, 255, 255, 0.08); /* Viền mỏng siêu mượt */
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    
+    --accent: #0ea5e9; /* Cyan glow */
+    --accent-glow: rgba(14, 165, 233, 0.5);
+    --nav-bg: rgba(17, 25, 40, 0.25);
+    --icon-color: #e2e8f0;
+    
+    --card-disabled-bg: rgba(15, 23, 42, 0.15);
+    --card-disabled-border: rgba(255, 255, 255, 0.03);
+    --text-disabled: #475569;
+}
+
+/* Cơ bản (Reset) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+body {
+    /* Background Gradient Động - Phối hợp 4 màu chạy chéo 45 độ */
+    background: linear-gradient(-45deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3), var(--bg-grad-4));
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Glassmorphism Hỗ trợ chung - Tăng cường độ mờ nhám (frosted glass) */
+.glass {
+    background: var(--card-bg);
+    /* Tăng độ mờ blur và tăng bão hòa màu saturate để kính nhìn trong và nhám hơn */
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--card-border);
+    border-radius: 20px; /* Góc bo tròn mềm mại hơn */
+    box-shadow: var(--card-shadow);
+}
+
+/* Thanh điều hướng ngang (Header) */
+header {
+    width: 100%;
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo span {
+    color: var(--accent);
+    text-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* Nút Toggle Theme */
+.theme-switch {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+    border-radius: 50%;
+}
+
+.theme-switch:hover {
+    background: var(--card-border);
+}
+
+.theme-switch svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+/* Nội dung chính */
+main {
+    flex: 1;
+    padding: 2rem 5%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.greeting {
+    text-align: center;
+    margin-bottom: 3rem;
+    margin-top: 2rem;
+    animation: fadeInDown 0.8s ease-out forwards;
+    opacity: 0;
+    transform: translateY(-20px);
+}
+
+@keyframes fadeInDown {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.greeting h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.greeting p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* Hệ thống Grid Card */
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* Card (Thẻ công cụ) */
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    text-decoration: none;
+    color: var(--text-main);
+    position: relative;
+    overflow: hidden;
+    transform: translateY(0);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    animation: fadeInUp 0.8s ease-out forwards;
+    opacity: 0;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 var(--accent-glow);
+    border-color: var(--accent);
+}
+
+/* Hiệu ứng quét trượt ngang sáng bóng khi hover */
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: skewX(-20deg);
+    transition: 0.6s;
+}
+
+.card:hover::before {
+    left: 150%;
+}
+
+.card-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    color: var(--accent);
+    border: 1px solid var(--card-border);
+}
+
+.card-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+    /* Phát sáng neon màu chủ đạo */
+    filter: drop-shadow(0 0 5px var(--accent-glow));
+}
+
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.card-desc {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* Nút mũi tên cho Card */
+.card-action {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.card-action svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    transition: transform 0.3s;
+}
+
+.card:hover .card-action svg {
+    transform: translateX(5px);
+}
+
+/* Card: Disabled (Tương lai) */
+.card.disabled {
+    background: var(--card-disabled-bg);
+    border-color: var(--card-disabled-border);
+    cursor: not-allowed;
+    pointer-events: none; /* Khóa không cho bấm */
+    transform: none;
+    box-shadow: none;
+}
+
+.card.disabled .card-title,
+.card.disabled .card-desc,
+.card.disabled .card-action {
+    color: var(--text-disabled);
+}
+
+.card.disabled .card-icon {
+    color: var(--text-disabled);
+    border-color: var(--card-disabled-border);
+}
+
+.card.disabled .card-icon svg {
+    filter: none;
+}
+
+/* Badge/Nhãn trạng thái trên Card*/
+.badge {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.badge.active {
+    background: rgba(14, 165, 233, 0.15);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.badge.coming-soon {
+    background: rgba(159, 179, 200, 0.15);
+    color: var(--text-disabled);
+    border: 1px solid var(--card-disabled-border);
+}
+
+/* Hào quang rực sáng phía sau (Ambient glow) kết hợp Xanh và Hồng */
+.ambient-glow {
+    position: fixed;
+    top: 10%;
+    left: 30%;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(217, 70, 239, 0.08) 40%, transparent 60%);
+    opacity: 1;
+    z-index: -1;
+    pointer-events: none;
+    animation: floatGlow 15s ease-in-out infinite alternate;
+}
+
+@keyframes floatGlow {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, 80px) scale(1.1); }
+    100% { transform: translate(-50px, 30px) scale(0.9); }
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--card-border);
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+    .greeting h1 {
+        font-size: 2rem;
+    }
+    .ambient-glow {
+        width: 400px;
+        height: 400px;
+        left: 0;
+    }
+}

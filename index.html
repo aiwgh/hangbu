@@ -1,1048 +1,199 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hàng Bù Xưởng A VIP PRO</title>
-    <!-- Thư viện Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Thư viện JsBarcode -->
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hàng Bù Xưởng A - Dashboard</title>
+    <!-- Preconnect to Google Fonts for speed -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
+    <!-- CSS Fallback siêu nhỏ (Trong trường hợp CSS chính chưa load kịp hoặc lỗi) -->
+    <style>
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f3f4f6;
-            /* Ngăn chặn zoom lung tung trên mobile khi chạm nhanh */
-            touch-action: manipulation;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Tùy chỉnh cho Barcode Card */
-        .barcode-card {
-            background: white;
-            padding: 10px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+        main {
+            padding: 2rem 5%;
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+        }
+
+        /* Dùng CSS Grid giống hệt file chính để không bị chênh lệch khung */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
             width: 100%;
-            /* Full width on mobile */
-            break-inside: avoid;
-            page-break-inside: avoid;
+            max-width: 1200px;
         }
 
-        /* Đảm bảo SVG co giãn tốt nhưng không bị bóp méo quá mức */
-        svg {
-            max-width: 100%;
-            height: auto;
-            display: block;
-            /* Quan trọng: Để barcode không bị scale nhỏ quá mức khi width tăng */
-            min-width: 150px;
+        /* Xóa width cứng để Card co giãn theo grid */
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Khi ở trong cặp barcode, cho phép cuộn ngang nếu màn hình quá bé thay vì bóp barcode */
-        .barcode-pair svg {
-            flex-shrink: 0;
+        .greeting {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 2rem;
         }
 
-        /* Input Styles cho Mobile: Chữ to, padding rộng để dễ bấm */
-        input[type="text"],
-        input[type="number"],
-        textarea {
-            font-size: 16px !important;
-            /* Ngăn iOS tự zoom */
-        }
-
-        /* Chế độ in ấn */
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-
-            body {
-                background-color: white;
-                padding: 0;
-            }
-
-            .print-area {
-                width: 100%;
-                display: block;
-            }
-
-            .barcode-pair {
-                border-bottom: 1px dashed #ccc;
-                padding-bottom: 20px;
-                margin-bottom: 20px;
-                page-break-inside: avoid;
-            }
-
-            /* Khi in thì bỏ shadow và border để tiết kiệm mực */
-            .barcode-card,
-            .barcode-pair {
-                box-shadow: none;
-                border: none;
-            }
+        header {
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
     </style>
+
+    <!-- Link CSS chính -->
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body class="p-3 md:p-6">
+<body>
 
-    <!-- PHẦN ĐIỀU KHIỂN -->
-    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden mb-6 no-print">
-        <div class="p-4 md:p-6 bg-blue-600 text-white">
-            <h1 class="text-xl md:text-2xl font-bold">Tạo Barcode 128</h1>
-            <p class="opacity-90 text-sm">Công cụ hỗ trợ Hàng Bù Xưởng A VIP PRO</p>
+    <!-- Ambient glow for cool dark mode effect -->
+    <div class="ambient-glow"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13h-13L12 6.5z" />
+            </svg>
+            HÀNG BÙ <span>X.A</span>
         </div>
 
-        <!-- Tabs to dễ bấm -->
-        <div class="flex border-b border-gray-200">
-            <button onclick="switchTab('simple')" id="tab-simple"
-                class="flex-1 py-4 text-center font-medium text-blue-600 border-b-4 border-blue-600 bg-blue-50 focus:outline-none transition-colors active:bg-blue-100">
-                Tạo Đơn Lẻ
-            </button>
-            <button onclick="switchTab('pair')" id="tab-pair"
-                class="flex-1 py-4 text-center font-medium text-gray-500 hover:text-blue-600 hover:bg-gray-50 focus:outline-none transition-colors border-b-4 border-transparent active:bg-gray-100">
-                Tạo Theo Cặp
-            </button>
-        </div>
+        <!-- Toggle Theme Button -->
+        <button class="theme-switch" id="theme-toggle" aria-label="Chuyển đổi Sáng/Tối">
+            <!-- Icon Mặt Trời / Mặt Trăng (Sẽ thay đổi qua JS, khởi tạo là Mặt Trăng vì mặc định Dark Mode) -->
+            <svg id="theme-icon-light" style="display:none" viewBox="0 0 24 24">
+                <path
+                    d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.758a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z">
+                </path>
+            </svg>
+            <svg id="theme-icon-dark" viewBox="0 0 24 24">
+                <path
+                    d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z">
+                </path>
+            </svg>
+        </button>
+    </header>
 
-        <!-- LEGACY SCANNER MODE TOGGLE -->
-        <div class="px-4 md:px-6 py-3 bg-gradient-to-r from-yellow-50 to-orange-50 border-y border-orange-200">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="text-2xl">📱</div>
-                    <div>
-                        <div class="font-bold text-gray-800 text-sm">Chế Độ Máy Scan Cũ</div>
-                        <div class="text-xs text-gray-600">Tối ưu cho PDA/máy cũ (VD: Zebra MC3200)</div>
-                    </div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="legacy-mode-toggle" class="sr-only peer" onchange="toggleLegacyMode()">
-                    <div
-                        class="w-14 h-8 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-orange-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-orange-500">
-                    </div>
-                </label>
-            </div>
-            <div id="legacy-mode-info"
-                class="hidden mt-2 text-xs text-orange-800 bg-orange-100 p-2 rounded border border-orange-300">
-                ✓ <strong>Đã bật:</strong> Barcode to, rõ hơn, dễ scan với máy cũ
-            </div>
-        </div>
+    <!-- Main Workspace -->
+    <main>
+        <section class="greeting">
+            <h1>Workspace</h1>
+            <p>Trạm điều khiển các công cụ hỗ trợ sản xuất</p>
+        </section>
 
-        <div class="p-4 md:p-6">
-            <!-- FORM: TẠO ĐƠN -->
-            <div id="content-simple" class="block">
-                <!-- Toggle Mode: Manual vs Auto -->
-                <div class="flex gap-2 mb-4">
-                    <button onclick="toggleSimpleMode('manual')" id="simple-mode-manual"
-                        class="flex-1 py-2 text-center font-medium text-blue-600 border-2 border-blue-600 bg-blue-50 rounded-lg focus:outline-none transition-colors">
-                        Nhập Thủ Công
-                    </button>
-                    <button onclick="toggleSimpleMode('auto')" id="simple-mode-auto"
-                        class="flex-1 py-2 text-center font-medium text-gray-500 border-2 border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors">
-                        Tự Động Liên Tiếp
-                    </button>
-                </div>
+        <div class="tools-grid">
 
-                <!-- Manual Input Mode -->
-                <div id="simple-manual-mode" class="block">
-                    <label class="block text-gray-700 text-sm font-bold mb-2">
-                        Nhập danh sách mã (Mỗi mã 1 dòng):
-                    </label>
-                    <textarea id="simpleInput" rows="5"
-                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                        placeholder="501231231450&#10;501231231451"></textarea>
-                </div>
-
-                <!-- Auto Generate Mode -->
-                <div id="simple-auto-mode" class="hidden space-y-4">
-                    <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-1">Mã Bắt Đầu</label>
-                        <input type="text" id="simpleAutoStart" inputmode="numeric" pattern="[0-9]*"
-                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="VD: 501231231450">
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="flex-1">
-                            <label class="block text-gray-700 text-sm font-bold mb-1">Số Lượng</label>
-                            <input type="number" id="simpleAutoCount"
-                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                                value="1" min="1">
-                        </div>
-                        <div class="flex-none pt-6">
-                            <button onclick="adjustSimpleCount(1)"
-                                class="bg-gray-200 p-3 rounded-lg font-bold text-gray-700 active:bg-gray-300">+</button>
-                        </div>
-                    </div>
-                    <div class="p-3 bg-yellow-50 text-yellow-800 rounded text-sm border border-yellow-200">
-                        Hệ thống tự động tăng số cuối cho các mã tiếp theo.
-                    </div>
-                </div>
-
-                <button onclick="generateSimple()"
-                    class="mt-4 w-full bg-blue-600 active:bg-blue-800 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow transition transform active:scale-95">
-                    Tạo Barcode Ngay
-                </button>
-            </div>
-
-            <!-- FORM: TẠO CẶP -->
-            <div id="content-pair" class="hidden">
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-1">Mã Mặt Da (Bắt đầu)</label>
-                        <input type="text" id="upperStart" inputmode="numeric" pattern="[0-9]*"
-                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="VD: 50023001">
-                    </div>
-                    <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-1">Mã Đế Giày (Bắt đầu)</label>
-                        <input type="text" id="soleStart" inputmode="numeric" pattern="[0-9]*"
-                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="VD: 50023020">
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="flex-1">
-                            <label class="block text-gray-700 text-sm font-bold mb-1">Số lượng Size</label>
-                            <input type="number" id="sizeCount"
-                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                                value="1" min="1">
-                        </div>
-                        <div class="flex-none pt-6">
-                            <!-- Nút tăng giảm nhanh cho mobile -->
-                            <button onclick="adjustSize(1)"
-                                class="bg-gray-200 p-3 rounded-lg font-bold text-gray-700 active:bg-gray-300">+</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 p-3 bg-yellow-50 text-yellow-800 rounded text-sm border border-yellow-200">
-                    Hệ thống tự động tăng số cuối cho các size tiếp theo.
-                </div>
-
-                <button onclick="generatePairs()"
-                    class="mt-4 w-full bg-green-600 active:bg-green-800 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow transition transform active:scale-95">
-                    Tạo Barcode Cặp
-                </button>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-col md:flex-row items-center justify-center gap-3 mt-6 pt-4 border-t border-gray-100">
-                <button onclick="clearResults()"
-                    class="w-full md:w-auto flex items-center justify-center py-3 px-6 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium active:bg-gray-200 transition-colors">
-                    Xóa
-                </button>
-                <button onclick="activateScanMode()" id="scan-mode-btn"
-                    class="w-full md:w-auto flex items-center justify-center py-3 px-6 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-bold shadow active:bg-orange-800 transition-colors">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
-                        </path>
+            <!-- TOOL 1: BARCODE GEN (HIỆN TẠI) -->
+            <!-- Glass class kích hoạt glassmorphism -->
+            <a href="barcode.html" class="card glass">
+                <span class="badge active">Đã Live</span>
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M4 6h2v12H4V6zm3 0h1v12H7V6zm2 0h3v12H9V6zm4 0h1v12h-1V6zm2 0h2v12h-2V6zm3 0h2v12h-2V6z" />
                     </svg>
-                    <span>Scan</span>
-                </button>
-                <button onclick="window.print()"
-                    class="w-full md:w-auto flex items-center justify-center py-3 px-6 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-bold shadow active:bg-purple-800 transition-colors">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
-                        </path>
+                </div>
+                <h2 class="card-title">Tạo Barcode 128</h2>
+                <p class="card-desc">Công cụ hỗ trợ tạo dòng mã vạch 128 cho hàng lẻ, tạo theo cặp Đế & Da, hỗ trợ in và
+                    chế độ Scan PDA cũ.</p>
+                <div class="card-action">
+                    Truy cập công cụ
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <span>In</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SCAN MODE INTERFACE -->
-    <div id="scan-mode-container"
-        class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden mb-6 no-print hidden">
-        <div class="p-4 md:p-6 bg-orange-600 text-white">
-            <div class="flex justify-between items-center">
-                <div>
-                    <h2 class="text-xl md:text-2xl font-bold">🔍 Chế Độ Scan</h2>
-                    <p class="opacity-90 text-sm">Scan từng mã một cách dễ dàng</p>
                 </div>
-                <button onclick="exitScanMode()"
-                    class="bg-white text-orange-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-100 active:bg-gray-200">
-                    Thoát
-                </button>
-            </div>
-        </div>
+            </a>
 
-        <!-- Progress Bar -->
-        <div class="px-4 md:px-6 pt-4">
-            <div class="flex justify-between text-sm font-medium text-gray-700 mb-2">
-                <span>Tiến Trình</span>
-                <span id="scan-progress-text">0/0</span>
-            </div>
-            <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
-                <div id="scan-progress-bar" class="bg-green-500 h-4 transition-all duration-300" style="width: 0%">
+            <!-- TOOL 2: COMING SOON (TƯƠNG LAI) -->
+            <div class="card glass disabled">
+                <span class="badge coming-soon">Sắp Ra Mắt</span>
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" />
+                        <path d="M11 7h2v6h-2zm0 8h2v2h-2z" />
+                    </svg>
+                </div>
+                <h2 class="card-title">Chức năng mới</h2>
+                <p class="card-desc">Sẽ sớm cập nhật các tính năng và chức năng mới trong tương lai. Giữ kết nối nhé.
+                </p>
+                <div class="card-action">
+                    Đang thiết kế
+                    <svg viewBox="0 0 24 24">
+                        <rect x="5" y="11" width="14" height="10" rx="2" ry="2" fill="none" stroke="currentColor"
+                            stroke-width="2" />
+                        <path d="M15 11V7a3 3 0 00-6 0v4" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
             </div>
+
         </div>
+    </main>
 
-        <!-- Current Item Display -->
-        <div class="p-4 md:p-6">
-            <div id="scan-current-display"
-                class="bg-gray-50 rounded-lg p-6 min-h-[300px] flex flex-col items-center justify-center">
-                <!-- Barcode will be injected here -->
-            </div>
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 HÀNG BÙ XƯỞNG A. Thiết kế tối ưu hóa Mobile & Desktop.</p>
+    </footer>
 
-            <!-- Navigation Controls -->
-            <div class="grid grid-cols-2 gap-3 mt-4">
-                <button onclick="scanPrevious()" id="scan-prev-btn"
-                    class="py-3 px-4 border-2 border-gray-300 rounded-lg text-gray-700 font-bold hover:bg-gray-50 active:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                    ← Trước
-                </button>
-                <button onclick="scanNext()" id="scan-next-btn"
-                    class="py-3 px-4 border-2 border-gray-300 rounded-lg text-gray-700 font-bold hover:bg-gray-50 active:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                    Sau →
-                </button>
-            </div>
-
-            <!-- Mark as Scanned Button -->
-            <button onclick="markAsScanned()" id="scan-mark-btn"
-                class="mt-4 w-full bg-green-600 active:bg-green-800 hover:bg-green-700 text-white font-bold py-4 px-4 rounded-lg shadow-lg transition transform active:scale-95 text-lg">
-                ✓ Đã Scan - Tiếp Theo
-            </button>
-        </div>
-    </div>
-
-    <!-- KHU VỰC HIỂN THỊ KẾT QUẢ -->
-    <div id="result-area" class="max-w-4xl mx-auto print-area space-y-4 pb-10">
-        <div id="placeholder" class="text-center text-gray-400 py-10 no-print italic">
-            Kết quả sẽ hiện ở đây...
-        </div>
-    </div>
-
+    <!-- JS siêu nhẹ chỉ để đổi theme -->
     <script>
-        // --- GLOBAL SCAN MODE STATE ---
-        let scanModeActive = false;
-        let scanItems = [];
-        let scanCurrentIndex = 0;
-        let scannedItems = new Set();
-        let currentScanType = 'simple'; // 'simple' or 'pair'
-
-        // --- LEGACY SCANNER MODE ---
-        let legacyModeEnabled = false;
-
-        // Track last generation for auto-regenerate
-        let lastGenerationType = null; // 'simple' or 'pair'
-        let lastGenerationParams = null;
-
-        // --- XỬ LÝ GIAO DIỆN ---
-        function switchTab(tab) {
-            const simpleBtn = document.getElementById('tab-simple');
-            const pairBtn = document.getElementById('tab-pair');
-            const simpleContent = document.getElementById('content-simple');
-            const pairContent = document.getElementById('content-pair');
-
-            if (tab === 'simple') {
-                simpleContent.classList.remove('hidden');
-                pairContent.classList.add('hidden');
-
-                simpleBtn.className = 'flex-1 py-4 text-center font-medium text-blue-600 border-b-4 border-blue-600 bg-blue-50 focus:outline-none transition-colors';
-                pairBtn.className = 'flex-1 py-4 text-center font-medium text-gray-500 hover:text-blue-600 hover:bg-gray-50 focus:outline-none transition-colors border-b-4 border-transparent';
-            } else {
-                simpleContent.classList.add('hidden');
-                pairContent.classList.remove('hidden');
-
-                pairBtn.className = 'flex-1 py-4 text-center font-medium text-blue-600 border-b-4 border-blue-600 bg-blue-50 focus:outline-none transition-colors';
-                simpleBtn.className = 'flex-1 py-4 text-center font-medium text-gray-500 hover:text-blue-600 hover:bg-gray-50 focus:outline-none transition-colors border-b-4 border-transparent';
-            }
-        }
-
-        // Toggle Legacy Scanner Mode
-        function toggleLegacyMode() {
-            legacyModeEnabled = document.getElementById('legacy-mode-toggle').checked;
-            const infoDiv = document.getElementById('legacy-mode-info');
-
-            if (legacyModeEnabled) {
-                infoDiv.classList.remove('hidden');
-            } else {
-                infoDiv.classList.add('hidden');
-            }
-
-            // Auto-regenerate if barcodes already exist
-            if (lastGenerationType && lastGenerationParams) {
-                const resultArea = document.getElementById('result-area');
-                const hasContent = !resultArea.querySelector('#placeholder');
-
-                if (hasContent) {
-                    // Regenerate with new settings
-                    if (lastGenerationType === 'simple') {
-                        generateSimpleWithParams(lastGenerationParams);
-                    } else if (lastGenerationType === 'pair') {
-                        generatePairsWithParams(lastGenerationParams);
-                    }
-
-                    // Show notification
-                    showNotification(legacyModeEnabled ?
-                        '✓ Đã chuyển sang Chế độ Máy Cũ - Barcode to hơn!' :
-                        '✓ Đã tắt Chế độ Máy Cũ - Barcode bình thường'
-                    );
-                }
-            }
-        }
-
-        // Show temporary notification with optional action
-        function showNotification(message, action = null) {
-            // Remove existing notification if any
-            const existing = document.getElementById('toast-notification');
-            if (existing) existing.remove();
-
-            const notification = document.createElement('div');
-            notification.id = 'toast-notification';
-            notification.className = 'fixed top-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in flex items-center gap-3';
-
-            // Message part
-            const msgSpan = document.createElement('span');
-            msgSpan.className = 'font-bold';
-            msgSpan.innerHTML = message;
-            notification.appendChild(msgSpan);
-
-            // Action button (e.g., Undo)
-            if (action) {
-                const actionBtn = document.createElement('button');
-                actionBtn.className = 'bg-white text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-200 font-bold ml-2';
-                actionBtn.innerText = action.label;
-                actionBtn.onclick = () => {
-                    action.callback();
-                    notification.remove();
-                };
-                notification.appendChild(actionBtn);
-            }
-
-            document.body.appendChild(notification);
-
-            // Auto dismiss
-            setTimeout(() => {
-                if (notification && document.body.contains(notification)) {
-                    notification.style.opacity = '0';
-                    notification.style.transition = 'opacity 0.3s';
-                    setTimeout(() => {
-                        if (notification && document.body.contains(notification)) {
-                            notification.remove();
-                        }
-                    }, 300);
-                }
-            }, 4000); // 4 seconds
-        }
-
-        // Toggle between manual and auto mode for simple codes
-        function toggleSimpleMode(mode) {
-            const manualBtn = document.getElementById('simple-mode-manual');
-            const autoBtn = document.getElementById('simple-mode-auto');
-            const manualContent = document.getElementById('simple-manual-mode');
-            const autoContent = document.getElementById('simple-auto-mode');
-
-            if (mode === 'manual') {
-                manualContent.classList.remove('hidden');
-                autoContent.classList.add('hidden');
-
-                manualBtn.className = 'flex-1 py-2 text-center font-medium text-blue-600 border-2 border-blue-600 bg-blue-50 rounded-lg focus:outline-none transition-colors';
-                autoBtn.className = 'flex-1 py-2 text-center font-medium text-gray-500 border-2 border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors';
-            } else {
-                manualContent.classList.add('hidden');
-                autoContent.classList.remove('hidden');
-
-                autoBtn.className = 'flex-1 py-2 text-center font-medium text-blue-600 border-2 border-blue-600 bg-blue-50 rounded-lg focus:outline-none transition-colors';
-                manualBtn.className = 'flex-1 py-2 text-center font-medium text-gray-500 border-2 border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none transition-colors';
-            }
-        }
-
-        function adjustSize(amount) {
-            const input = document.getElementById('sizeCount');
-            let val = parseInt(input.value) || 0;
-            val += amount;
-            if (val < 1) val = 1;
-            input.value = val;
-        }
-
-        function adjustSimpleCount(amount) {
-            const input = document.getElementById('simpleAutoCount');
-            let val = parseInt(input.value) || 0;
-            val += amount;
-            if (val < 1) val = 1;
-            input.value = val;
-        }
-
-        function clearResults() {
-            document.getElementById('result-area').innerHTML = '<div id="placeholder" class="text-center text-gray-400 py-10 no-print italic">Kết quả sẽ hiện ở đây...</div>';
-            // Scroll lại lên đầu một chút để người dùng biết đã xóa
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // --- CẤU HÌNH BARCODE ---
-        function getBarcodeOptions() {
-            if (legacyModeEnabled) {
-                // Legacy mode: Optimized for older scanners
-                return {
-                    format: "CODE128",
-                    lineColor: "#000",
-                    width: 4,           // Thicker bars for better readability
-                    height: 100,        // Taller for easier scanning
-                    displayValue: true,
-                    fontSize: 20,       // Larger font
-                    margin: 20,         // More margin space
-                    textMargin: 5
-                };
-            } else {
-                // Normal mode: Compact and efficient
-                return {
-                    format: "CODE128",
-                    lineColor: "#000",
-                    width: 2,
-                    height: 60,
-                    displayValue: true,
-                    fontSize: 16,
-                    margin: 10
-                };
-            }
-        }
-
-
-        // --- LOGIC XỬ LÝ MÃ ---
-        function incrementCode(codeStr, addValue) {
-            if (/^\d+$/.test(codeStr)) {
-                let num = BigInt(codeStr);
-                let result = num + BigInt(addValue);
-                return result.toString().padStart(codeStr.length, '0');
-            } else {
-                return codeStr + "-" + addValue;
-            }
-        }
-
-        // --- TẠO ĐƠN ---
-        function generateSimple() {
-            const container = document.getElementById('result-area');
-            container.innerHTML = '';
-
-            // Check which mode is active
-            const isAutoMode = !document.getElementById('simple-auto-mode').classList.contains('hidden');
-
-            let codes = [];
-            let params = { isAutoMode };
-
-            if (isAutoMode) {
-                // Auto-generate mode
-                const startCode = document.getElementById('simpleAutoStart').value.trim();
-                const count = parseInt(document.getElementById('simpleAutoCount').value);
-
-                if (!startCode || !count || count < 1) {
-                    alert("Vui lòng nhập Mã Bắt Đầu và Số Lượng!");
-                    return;
-                }
-
-                params.startCode = startCode;
-                params.count = count;
-
-                // Generate consecutive codes
-                for (let i = 0; i < count; i++) {
-                    codes.push(incrementCode(startCode, i));
-                }
-            } else {
-                // Manual mode
-                const input = document.getElementById('simpleInput').value;
-
-                if (!input.trim()) {
-                    alert("Bạn chưa nhập mã nào cả!");
-                    return;
-                }
-
-                params.inputText = input;
-
-                const lines = input.split('\n');
-                lines.forEach(line => {
-                    const code = line.trim();
-                    if (code) {
-                        codes.push(code);
-                    }
-                });
-            }
-
-            if (codes.length === 0) {
-                alert("Không có mã nào để tạo!");
-                return;
-            }
-
-            // Save params for regeneration
-            lastGenerationType = 'simple';
-            lastGenerationParams = params;
-
-            const grid = document.createElement('div');
-            // Mobile: 1 cột, Tablet trở lên: 2 cột
-            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
-
-            codes.forEach(code => {
-                const card = document.createElement('div');
-                card.className = 'barcode-card shadow-sm';
-
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                try {
-                    JsBarcode(svg, code, getBarcodeOptions());
-                    card.appendChild(svg);
-                } catch (e) {
-                    const err = document.createElement('div');
-                    err.innerHTML = `<span class="text-red-500 font-bold">Lỗi mã:</span> ${code}`;
-                    card.appendChild(err);
-                }
-                grid.appendChild(card);
-            });
-
-            container.appendChild(grid);
-            // Tự động cuộn xuống kết quả trên mobile
-            setTimeout(() => {
-                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        // Helper function to regenerate simple barcodes with saved params
-        function generateSimpleWithParams(params) {
-            const container = document.getElementById('result-area');
-            container.innerHTML = '';
-
-            let codes = [];
-
-            if (params.isAutoMode) {
-                // Auto-generate mode
-                for (let i = 0; i < params.count; i++) {
-                    codes.push(incrementCode(params.startCode, i));
-                }
-            } else {
-                // Manual mode
-                const lines = params.inputText.split('\n');
-                lines.forEach(line => {
-                    const code = line.trim();
-                    if (code) {
-                        codes.push(code);
-                    }
-                });
-            }
-
-            const grid = document.createElement('div');
-            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
-
-            codes.forEach(code => {
-                const card = document.createElement('div');
-                card.className = 'barcode-card shadow-sm';
-
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                try {
-                    JsBarcode(svg, code, getBarcodeOptions());
-                    card.appendChild(svg);
-                } catch (e) {
-                    const err = document.createElement('div');
-                    err.innerHTML = `<span class="text-red-500 font-bold">Lỗi mã:</span> ${code}`;
-                    card.appendChild(err);
-                }
-                grid.appendChild(card);
-            });
-
-            container.appendChild(grid);
-        }
-
-        // --- TẠO CẶP ---
-        function generatePairs() {
-            const startUpper = document.getElementById('upperStart').value.trim();
-            const startSole = document.getElementById('soleStart').value.trim();
-            const count = parseInt(document.getElementById('sizeCount').value);
-            const container = document.getElementById('result-area');
-
-            if (!startUpper || !startSole || !count || count < 1) {
-                alert("Vui lòng nhập đủ thông tin (Mã Da, Mã Đế, Số lượng).");
-                return;
-            }
-
-            // Save params for regeneration
-            lastGenerationType = 'pair';
-            lastGenerationParams = {
-                startUpper,
-                startSole,
-                count
-            };
-
-            container.innerHTML = '';
-
-            for (let i = 0; i < count; i++) {
-                const currentUpper = incrementCode(startUpper, i);
-                const currentSole = incrementCode(startSole, i);
-
-                const pairRow = document.createElement('div');
-                // Mobile: Xếp dọc (col), Tablet: Xếp ngang (row)
-                pairRow.className = 'barcode-pair flex flex-col md:flex-row items-center justify-center gap-6 p-4 bg-white rounded-lg shadow border border-gray-200 mb-4';
-
-                // Wrapper Da
-                const upperWrapper = document.createElement('div');
-                upperWrapper.className = 'text-center w-full md:w-auto';
-                const upperTitle = document.createElement('div');
-                upperTitle.className = 'text-sm font-bold text-gray-500 mb-1 bg-gray-100 inline-block px-2 rounded';
-                upperTitle.innerText = `Da - Size ${i + 1}`;
-                const svgUpper = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                // Wrapper Đế
-                const soleWrapper = document.createElement('div');
-                soleWrapper.className = 'text-center w-full md:w-auto';
-                const soleTitle = document.createElement('div');
-                soleTitle.className = 'text-sm font-bold text-gray-500 mb-1 bg-gray-100 inline-block px-2 rounded';
-                soleTitle.innerText = `Đế - Size ${i + 1}`;
-                const svgSole = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                try {
-                    JsBarcode(svgUpper, currentUpper, getBarcodeOptions());
-                    JsBarcode(svgSole, currentSole, getBarcodeOptions());
-                } catch (e) {
-                    alert("Mã không hợp lệ để tạo Barcode 128");
-                    return;
-                }
-
-                upperWrapper.appendChild(upperTitle);
-                upperWrapper.appendChild(svgUpper);
-
-                soleWrapper.appendChild(soleTitle);
-                soleWrapper.appendChild(svgSole);
-
-                pairRow.appendChild(upperWrapper);
-
-                // Kẻ ngang phân cách trên mobile, kẻ dọc trên PC
-                const divider = document.createElement('div');
-                divider.className = 'w-full h-px bg-gray-200 md:w-px md:h-24 md:bg-gray-300 mx-2';
-                pairRow.appendChild(divider);
-
-                pairRow.appendChild(soleWrapper);
-
-                container.appendChild(pairRow);
-            }
-
-            // Cuộn xuống xem kết quả
-            setTimeout(() => {
-                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        // Helper function to regenerate pairs with saved params
-        function generatePairsWithParams(params) {
-            const { startUpper, startSole, count } = params;
-            const container = document.getElementById('result-area');
-            container.innerHTML = '';
-
-            for (let i = 0; i < count; i++) {
-                const currentUpper = incrementCode(startUpper, i);
-                const currentSole = incrementCode(startSole, i);
-
-                const pairRow = document.createElement('div');
-                pairRow.className = 'barcode-pair flex flex-col md:flex-row items-center justify-center gap-6 p-4 bg-white rounded-lg shadow border border-gray-200 mb-4';
-
-                // Wrapper Da
-                const upperWrapper = document.createElement('div');
-                upperWrapper.className = 'text-center w-full md:w-auto';
-                const upperTitle = document.createElement('div');
-                upperTitle.className = 'text-sm font-bold text-gray-500 mb-1 bg-gray-100 inline-block px-2 rounded';
-                upperTitle.innerText = `Da - Size ${i + 1}`;
-                const svgUpper = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                // Wrapper Đế
-                const soleWrapper = document.createElement('div');
-                soleWrapper.className = 'text-center w-full md:w-auto';
-                const soleTitle = document.createElement('div');
-                soleTitle.className = 'text-sm font-bold text-gray-500 mb-1 bg-gray-100 inline-block px-2 rounded';
-                soleTitle.innerText = `Đế - Size ${i + 1}`;
-                const svgSole = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-                try {
-                    JsBarcode(svgUpper, currentUpper, getBarcodeOptions());
-                    JsBarcode(svgSole, currentSole, getBarcodeOptions());
-                } catch (e) {
-                    console.error("Error generating legacy barcode pair", e);
-                    continue;
-                }
-
-                upperWrapper.appendChild(upperTitle);
-                upperWrapper.appendChild(svgUpper);
-
-                soleWrapper.appendChild(soleTitle);
-                soleWrapper.appendChild(svgSole);
-
-                pairRow.appendChild(upperWrapper);
-
-                const divider = document.createElement('div');
-                divider.className = 'w-full h-px bg-gray-200 md:w-px md:h-24 md:bg-gray-300 mx-2';
-                pairRow.appendChild(divider);
-
-                pairRow.appendChild(soleWrapper);
-
-                container.appendChild(pairRow);
-            }
-        }
-
-        // --- SCAN MODE FUNCTIONS ---
-        function activateScanMode() {
-            const resultArea = document.getElementById('result-area');
-
-            // Check if there are any barcodes generated
-            const simpleBarcodes = resultArea.querySelectorAll('.barcode-card');
-            const pairBarcodes = resultArea.querySelectorAll('.barcode-pair');
-
-            if (simpleBarcodes.length === 0 && pairBarcodes.length === 0) {
-                alert("Vui lòng tạo barcode trước khi vào chế độ Scan!");
-                return;
-            }
-
-            // Prepare scan items
-            scanItems = [];
-            scannedItems = new Set();
-
-            if (pairBarcodes.length > 0) {
-                // Pair mode
-                currentScanType = 'pair';
-                pairBarcodes.forEach((pair, index) => {
-                    const upperSvg = pair.querySelectorAll('svg')[0];
-                    const soleSvg = pair.querySelectorAll('svg')[1];
-                    const upperTitle = pair.querySelectorAll('.text-sm')[0]?.innerText || `Da - ${index + 1}`;
-                    const soleTitle = pair.querySelectorAll('.text-sm')[1]?.innerText || `Đế - ${index + 1}`;
-
-                    // Extract values
-                    const upperValue = upperSvg.getAttribute('jsbarcode-value') || upperSvg.textContent;
-                    const soleValue = soleSvg.getAttribute('jsbarcode-value') || soleSvg.textContent;
-
-                    scanItems.push({
-                        index,
-                        type: 'pair',
-                        upperValue,
-                        soleValue,
-                        upperTitle,
-                        soleTitle
-                    });
-                });
-            } else {
-                // Simple mode
-                currentScanType = 'simple';
-                simpleBarcodes.forEach((card, index) => {
-                    const svg = card.querySelector('svg');
-                    if (svg) {
-                        const value = svg.getAttribute('jsbarcode-value') || svg.textContent;
-                        scanItems.push({
-                            index,
-                            type: 'simple',
-                            value
-                        });
-                    }
-                });
-            }
-
-            if (scanItems.length === 0) {
-                alert("Không tìm thấy barcode hợp lệ!");
-                return;
-            }
-
-            // Activate scan mode
-            scanModeActive = true;
-            scanCurrentIndex = 0;
-
-            // Show scan mode container
-            document.getElementById('scan-mode-container').classList.remove('hidden');
-
-            // Render first item
-            renderScanItem();
-            updateScanProgress();
-
-            // Scroll to scan mode
-            setTimeout(() => {
-                document.getElementById('scan-mode-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        function renderScanItem() {
-            if (scanItems.length === 0) return;
-
-            const display = document.getElementById('scan-current-display');
-            const currentItem = scanItems[scanCurrentIndex];
-            const isScanned = scannedItems.has(scanCurrentIndex);
-
-            let html = '';
-
-            if (currentItem.type === 'pair') {
-                html = `
-                    <div class="w-full">
-                        <div class="text-center mb-4">
-                            <span class="inline-block px-4 py-2 rounded-lg font-bold text-lg ${isScanned ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">
-                                ${isScanned ? '✓ Đã Scan' : 'Chưa Scan'} - Cặp ${scanCurrentIndex + 1}/${scanItems.length}
-                            </span>
-                        </div>
-                        <div class="flex flex-col md:flex-row items-center justify-center gap-6">
-                            <div class="text-center">
-                                <div class="text-sm font-bold text-gray-500 mb-2">${currentItem.upperTitle}</div>
-                                <svg id="scan-upper-svg"></svg>
-                            </div>
-                            <div class="w-full h-px bg-gray-300 md:w-px md:h-32"></div>
-                            <div class="text-center">
-                                <div class="text-sm font-bold text-gray-500 mb-2">${currentItem.soleTitle}</div>
-                                <svg id="scan-sole-svg"></svg>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                html = `
-                    <div class="w-full">
-                        <div class="text-center mb-4">
-                            <span class="inline-block px-4 py-2 rounded-lg font-bold text-lg ${isScanned ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">
-                                ${isScanned ? '✓ Đã Scan' : 'Chưa Scan'} - Mã ${scanCurrentIndex + 1}/${scanItems.length}
-                            </span>
-                        </div>
-                        <div class="flex justify-center">
-                            <svg id="scan-simple-svg"></svg>
-                        </div>
-                    </div>
-                `;
-            }
-
-            display.innerHTML = html;
-
-            // Generate Barcodes dynamically
-            try {
-                if (currentItem.type === 'pair') {
-                    JsBarcode("#scan-upper-svg", currentItem.upperValue, getBarcodeOptions());
-                    JsBarcode("#scan-sole-svg", currentItem.soleValue, getBarcodeOptions());
-                } else {
-                    JsBarcode("#scan-simple-svg", currentItem.value, getBarcodeOptions());
-                }
-            } catch (e) {
-                console.error("Error rendering scan barcode", e);
-            }
-
-            // Update button states
-            document.getElementById('scan-prev-btn').disabled = scanCurrentIndex === 0;
-            document.getElementById('scan-next-btn').disabled = scanCurrentIndex === scanItems.length - 1;
-
-            // Update mark button text
-            const markBtn = document.getElementById('scan-mark-btn');
-            if (isScanned) {
-                markBtn.className = 'mt-4 w-full bg-gray-400 hover:bg-gray-500 text-white font-bold py-4 px-4 rounded-lg shadow-lg transition text-lg';
-                markBtn.innerHTML = 'Bỏ Đánh Dấu';
-            } else {
-                markBtn.className = 'mt-4 w-full bg-green-600 active:bg-green-800 hover:bg-green-700 text-white font-bold py-4 px-4 rounded-lg shadow-lg transition transform active:scale-95 text-lg';
-                markBtn.innerHTML = '✓ Đã Scan - Tiếp Theo';
-            }
-        }
-
-        function updateScanProgress() {
-            const scannedCount = scannedItems.size;
-            const totalCount = scanItems.length;
-            const percentage = totalCount > 0 ? (scannedCount / totalCount) * 100 : 0;
-
-            document.getElementById('scan-progress-text').innerText = `${scannedCount}/${totalCount}`;
-            document.getElementById('scan-progress-bar').style.width = `${percentage}%`;
-        }
-
-        function scanPrevious() {
-            if (scanCurrentIndex > 0) {
-                scanCurrentIndex--;
-                renderScanItem();
-            }
-        }
-
-        function scanNext() {
-            if (scanCurrentIndex < scanItems.length - 1) {
-                scanCurrentIndex++;
-                renderScanItem();
-            }
-        }
-
-        function markAsScanned() {
-            const isScanned = scannedItems.has(scanCurrentIndex);
-
-            if (isScanned) {
-                // Unmark
-                scannedItems.delete(scanCurrentIndex);
-            } else {
-                // Mark as scanned
-                scannedItems.add(scanCurrentIndex);
-
-                // Auto-advance to next if not last item
-                if (scanCurrentIndex < scanItems.length - 1) {
-                    setTimeout(() => {
-                        scanNext();
-                    }, 200);
-                }
-            }
-
-            renderScanItem();
-            updateScanProgress();
-        }
-
-        function exitScanMode() {
-            scanModeActive = false;
-            scanItems = [];
-            scanCurrentIndex = 0;
-            scannedItems = new Set();
-
-            document.getElementById('scan-mode-container').classList.add('hidden');
-
-            // Scroll back to control panel
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // --- SAFETY & AUTOCOMPLETE ---
-
-        // Prevent accidental close/reload
-        window.addEventListener('beforeunload', (e) => {
-            const simpleInput = document.getElementById('simpleInput').value.trim();
-            const upperStart = document.getElementById('upperStart').value.trim();
-            const soleStart = document.getElementById('soleStart').value.trim();
-
-            // If any input has data, warn user
-            if (simpleInput || upperStart || soleStart) {
-                e.preventDefault();
-                e.returnValue = ''; // Chrome requires this
-                return '';
-            }
+        const themeToggle = document.getElementById('theme-toggle');
+        const iconLight = document.getElementById('theme-icon-light');
+        const iconDark = document.getElementById('theme-icon-dark');
+        const htmlDoc = document.documentElement;
+
+        // Khởi tạo trạng thái theme từ LocalStorage nếu có, nếu không thì mặc định là dark
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        // Xử lý khi nhấn nút
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlDoc.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
         });
 
-        function setupPairAutocomplete() {
-            const upperInput = document.getElementById('upperStart');
-            const soleInput = document.getElementById('soleStart');
+        function setTheme(theme) {
+            htmlDoc.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
 
-            if (!upperInput || !soleInput) return;
-
-            // When focusing on Sole input, if empty, copy from Upper
-            soleInput.addEventListener('focus', () => {
-                if (!soleInput.value.trim() && upperInput.value.trim()) {
-                    soleInput.value = upperInput.value.trim();
-                    showNotification("⚡ Đã tự động điền theo Mã Da", {
-                        label: "HOÀN TÁC",
-                        callback: () => {
-                            soleInput.value = "";
-                            soleInput.focus();
-                        }
-                    });
-                }
-            });
-
-            // When focusing on Upper input, if empty, copy from Sole
-            upperInput.addEventListener('focus', () => {
-                if (!upperInput.value.trim() && soleInput.value.trim()) {
-                    upperInput.value = soleInput.value.trim();
-                    showNotification("⚡ Đã tự động điền theo Mã Đế", {
-                        label: "HOÀN TÁC",
-                        callback: () => {
-                            upperInput.value = "";
-                            upperInput.focus();
-                        }
-                    });
-                }
-            });
+            // Đảo icon mặt trời / mặt trăng
+            if (theme === 'dark') {
+                iconDark.style.display = 'none'; // Đang Dark => hiện Mặt trời (để thiết lập lại logo light mode)
+                iconLight.style.display = 'block';
+            } else {
+                iconLight.style.display = 'none'; // Đang Light => hiện Mặt trăng (cho light mode)
+                iconDark.style.display = 'block';
+            }
         }
-
-        // Initialize autocomplete
-        setupPairAutocomplete();
     </script>
 </body>
 
