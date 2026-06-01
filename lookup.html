@@ -17,13 +17,108 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
 
     <style>
-        .search-container {
+        .db-selector-container {
             width: 100%;
             max-width: 800px;
             margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .db-card {
+            cursor: pointer;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .db-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .db-card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .db-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Last Updated Info */
+        .update-info {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .update-info.active {
             display: flex;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .status-new {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-old {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .update-time {
+            color: var(--text-muted);
+        }
+
+        .search-container {
+            display: none; /* Hiện khi đã chọn DB */
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 2rem;
             flex-direction: column;
             gap: 1.5rem;
+        }
+
+        .search-container.active {
+            display: flex;
+        }
+
+        /* Sort Controls */
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 5px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .sort-select {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 4px 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
         }
 
         /* Tab Styles */
@@ -211,14 +306,36 @@
                 Quay lại Dashboard
             </a>
             <h1>Tra Cứu Dữ Liệu</h1>
-            <p>Tìm kiếm thông tin từ cơ sở dữ liệu hệ thống</p>
+            <p id="db-title">Vui lòng chọn chủ đề dữ liệu</p>
+            <div id="update-info" class="update-info">
+                <span id="status-badge" class="status-badge"></span>
+                <span id="update-time" class="update-time"></span>
+                <button id="refresh-db" class="theme-switch" title="Làm mới dữ liệu" style="padding: 4px; margin-left: 5px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path>
+                    </svg>
+                </button>
+            </div>
         </section>
 
-        <div class="search-container">
+        <div id="db-selector" class="db-selector-container">
+            <!-- Database cards will be injected here -->
+        </div>
+
+        <div id="search-interface" class="search-container">
             <div class="search-tabs">
                 <div class="search-tab active" data-mode="global">Tìm kiếm tổng thể</div>
-                <div class="search-tab" data-mode="item-color">Tra cứu SPEC</div>
-                <div class="search-tab" data-mode="spec">Tra cứu ITEM/COLOR</div>
+                <div id="tab-custom-1" class="search-tab" data-mode="item-color">Tra cứu SPEC</div>
+                <div id="tab-custom-2" class="search-tab" data-mode="spec">Tra cứu ITEM/COLOR</div>
+            </div>
+
+            <div class="sort-controls">
+                <span>Sắp xếp theo kích thước:</span>
+                <select id="sort-order" class="sort-select">
+                    <option value="none">Mặc định</option>
+                    <option value="asc">Nhỏ đến Lớn (Tăng dần)</option>
+                    <option value="desc">Lớn đến Nhỏ (Giảm dần)</option>
+                </select>
             </div>
 
             <!-- Global Search -->
@@ -262,7 +379,7 @@
         <p>&copy; 2026 HÀNG BÙ XƯỞNG A. Thiết kế tối ưu hóa Mobile & Desktop.</p>
     </footer>
 
-    <script src="js/lookup.js"></script>
+    <script type="module" src="js/lookup.js"></script>
     <script>
         // Theme Toggle Logic (copied from index.html for consistency)
         const themeToggle = document.getElementById('theme-toggle');
