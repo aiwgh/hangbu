@@ -1,0 +1,14 @@
+{
+  "name": "hangbu-xuong-a",
+  "version": "1.0.0",
+  "description": "Website quản lý hàng bù xưởng A",
+  "main": "index.html",
+  "scripts": {
+    "predeploy": "echo 'Chuẩn bị triển khai...'",
+    "deploy": "gh-pages -d ."
+  },
+  "devDependencies": {
+    "gh-pages": "^6.0.0"
+  },
+  "homepage": "https://username.github.io/repo-name"
+}
