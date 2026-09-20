@@ -218,6 +218,27 @@
                                 class="bg-gray-200 p-3 rounded-lg font-bold text-gray-700 active:bg-gray-300">+</button>
                         </div>
                     </div>
+                    <div>
+                        <label for="pairLine" class="block text-gray-700 text-sm font-bold mb-1">
+                            Line Scan <span class="font-normal text-gray-500">(tùy chọn)</span>
+                        </label>
+                        <input type="text" id="pairLine" list="line-options" maxlength="30"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                            placeholder="VD: BV01" autocomplete="off" autocapitalize="characters">
+                        <datalist id="line-options">
+                            <option value="BV01"></option>
+                            <option value="BV02"></option>
+                            <option value="BV03"></option>
+                            <option value="BV04"></option>
+                            <option value="BV05"></option>
+                            <option value="BV06"></option>
+                            <option value="BV07"></option>
+                            <option value="BV08"></option>
+                            <option value="BV09"></option>
+                            <option value="BV10"></option>
+                        </datalist>
+                        <p class="mt-1 text-xs text-gray-500">Barcode của line sẽ luôn hiển thị trong Chế Độ Scan để scan lại nhanh khi cần.</p>
+                    </div>
                 </div>
 
                 <div class="mt-4 p-3 bg-yellow-50 text-yellow-800 rounded text-sm border border-yellow-200">
@@ -272,6 +293,11 @@
                     Thoát
                 </button>
             </div>
+        </div>
+
+        <!-- Line barcode luôn hiển thị trong suốt quá trình scan -->
+        <div id="scan-line-display" class="hidden mx-4 md:mx-6 mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg text-center">
+            <!-- Line barcode sẽ được inject ở đây -->
         </div>
 
         <!-- Progress Bar -->
@@ -474,6 +500,29 @@
 
         function clearResults() {
             document.getElementById('result-area').innerHTML = '<div id="placeholder" class="text-center text-gray-400 py-10 no-print italic">Kết quả sẽ hiện ở đây...</div>';
+
+            // Xóa luôn toàn bộ dữ liệu đã nhập để có thể tạo mã mới ngay
+            document.getElementById('simpleInput').value = '';
+            document.getElementById('simpleAutoStart').value = '';
+            document.getElementById('simpleAutoCount').value = '1';
+            document.getElementById('upperStart').value = '';
+            document.getElementById('soleStart').value = '';
+            document.getElementById('sizeCount').value = '1';
+            document.getElementById('pairLine').value = '';
+
+            lastGenerationType = null;
+            lastGenerationParams = null;
+
+            // Nếu đang ở Chế Độ Scan thì đóng luôn phiên scan hiện tại
+            if (scanModeActive) {
+                exitScanMode();
+            } else {
+                document.getElementById('scan-mode-container').classList.add('hidden');
+                clearScanLineDisplay();
+            }
+
+            showNotification('✓ Đã xóa barcode và toàn bộ nội dung đã nhập');
+
             // Scroll lại lên đầu một chút để người dùng biết đã xóa
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -654,6 +703,7 @@
             const startUpper = document.getElementById('upperStart').value.trim();
             const startSole = document.getElementById('soleStart').value.trim();
             const count = parseInt(document.getElementById('sizeCount').value);
+            const lineCode = document.getElementById('pairLine').value.trim().toUpperCase();
             const container = document.getElementById('result-area');
 
             if (!startUpper || !startSole || !count || count < 1) {
@@ -666,7 +716,8 @@
             lastGenerationParams = {
                 startUpper,
                 startSole,
-                count
+                count,
+                lineCode
             };
 
             container.innerHTML = '';
@@ -849,6 +900,12 @@
             // Show scan mode container
             document.getElementById('scan-mode-container').classList.remove('hidden');
 
+            // Hiển thị barcode line cố định trong suốt phiên scan
+            const lineCode = currentScanType === 'pair' && lastGenerationType === 'pair'
+                ? (lastGenerationParams?.lineCode || '')
+                : '';
+            renderScanLineBarcode(lineCode);
+
             // Render first item
             renderScanItem();
             updateScanProgress();
@@ -857,6 +914,53 @@
             setTimeout(() => {
                 document.getElementById('scan-mode-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 100);
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function clearScanLineDisplay() {
+            const lineDisplay = document.getElementById('scan-line-display');
+            if (!lineDisplay) return;
+
+            lineDisplay.classList.add('hidden');
+            lineDisplay.innerHTML = '';
+        }
+
+        function renderScanLineBarcode(lineCode) {
+            const lineDisplay = document.getElementById('scan-line-display');
+            if (!lineDisplay) return;
+
+            const normalizedLineCode = String(lineCode || '').trim();
+            if (!normalizedLineCode) {
+                clearScanLineDisplay();
+                return;
+            }
+
+            lineDisplay.classList.remove('hidden');
+            lineDisplay.innerHTML = `
+                <div class="text-sm font-bold text-orange-800 mb-2">Line đang scan</div>
+                <div class="bg-white inline-flex justify-center p-2 rounded">
+                    <svg id="scan-line-svg"></svg>
+                </div>
+                <div class="mt-1 text-base font-bold text-gray-700">${escapeHtml(normalizedLineCode)}</div>
+            `;
+
+            try {
+                JsBarcode('#scan-line-svg', normalizedLineCode, getBarcodeOptions());
+            } catch (e) {
+                lineDisplay.innerHTML = `
+                    <div class="text-sm font-bold text-orange-800 mb-1">Line đang scan</div>
+                    <div class="text-red-600 font-bold">Không thể tạo barcode line: ${escapeHtml(normalizedLineCode)}</div>
+                `;
+                console.error('Error rendering line barcode', e);
+            }
         }
 
         function renderScanItem() {
@@ -985,6 +1089,7 @@
             scannedItems = new Set();
 
             document.getElementById('scan-mode-container').classList.add('hidden');
+            clearScanLineDisplay();
 
             // Scroll back to control panel
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -995,11 +1100,13 @@
         // Prevent accidental close/reload
         window.addEventListener('beforeunload', (e) => {
             const simpleInput = document.getElementById('simpleInput').value.trim();
+            const simpleAutoStart = document.getElementById('simpleAutoStart').value.trim();
             const upperStart = document.getElementById('upperStart').value.trim();
             const soleStart = document.getElementById('soleStart').value.trim();
+            const pairLine = document.getElementById('pairLine').value.trim();
 
             // If any input has data, warn user
-            if (simpleInput || upperStart || soleStart) {
+            if (simpleInput || simpleAutoStart || upperStart || soleStart || pairLine) {
                 e.preventDefault();
                 e.returnValue = ''; // Chrome requires this
                 return '';
